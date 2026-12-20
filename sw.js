@@ -1,7 +1,7 @@
 /* DeepSleep Service Worker
    网络优先，失败回退缓存；每次更新只改版本号 */
 
-const CACHE = 'deepsleep-v1.3.0';
+const CACHE = 'deepsleep-v1.3.1';
 const ASSETS = [
   './', './index.html',
   './vendor/mammoth.min.js', './vendor/xlsx.full.min.js', './vendor/jszip.min.js', './vendor/ole2.min.js'

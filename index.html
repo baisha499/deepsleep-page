@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DeepSleep · 版本 v1.3.0 -->
+<!-- DeepSleep · 版本 v1.3.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -495,7 +495,7 @@ body.desktop .sleep-desc{max-width:92%;}
           <button class="attach-add" aria-label="上传文件" onclick="$('fileInput').click()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button class="chip" type="button" id="deepSleepBtn" onclick="toggleDeepSleep()">
+          <button class="chip selected" type="button" id="deepSleepBtn" onclick="toggleDeepSleep()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5a7 7 0 0 0 10.5 10.5z"/></svg>
             深度睡眠
           </button>
@@ -568,7 +568,7 @@ function fmtFull(ms){
   const h = Math.floor(ms/3600), m = Math.floor(ms%3600/60), s = ms%60;
   return h+'小时'+m+'分'+s+'秒';
 }
-let deepSleepOn = false;  // 深度睡眠开关：按下 12~24h，未按下 0~12h（浅度睡眠）
+let deepSleepOn = true;  // 深度睡眠开关：默认开启(12~24h)，关闭后为浅度睡眠(0~12h)
 function toggleDeepSleep(){
   deepSleepOn = !deepSleepOn;
   const btn = $('deepSleepBtn');
