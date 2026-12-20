@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- DeepSleep · 版本 v1.0.0 -->
+<!-- DeepSleep · 版本 v1.1.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale="1.0", user-scalable=no" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233a5bef'/%3E%3Cpath d='M10 36 C10 25 21 19 34 19 C45 19 52 24 54 31 L60 25 L58 34 L60 43 L54 37 C52 44 45 49 34 49 C21 49 10 45 10 36 Z' fill='white'/%3E%3Ccircle cx='22' cy='32' r='2.2' fill='%233a5bef'/%3E%3Ctext x='40' y='15' font-size='13' font-weight='bold' fill='white'%3Ez%3C/text%3E%3C/svg%3E" />
 <title>DeepSleep - 我是 DeepSleep，困得马上就要睡着了</title>
 <style>
@@ -418,48 +418,16 @@ body.desktop .preview-box{max-width:760px;}
 /* Toast 相对主区居中（侧栏 248px） */
 body.desktop .toast{left:calc(50% + 124px);}
 
-/* ================= DeepSleep 睡眠场景 ================= */
-.sleep-scene{display:flex;justify-content:center;padding:16px 0 8px;}
-.sleep-badge{
-  width:112px;height:112px;border-radius:28px;
-  background:linear-gradient(135deg,#6a82ff,#3a5bef);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 10px 26px rgba(58,91,239,.3);
-}
-.sleep-badge.awake{background:linear-gradient(135deg,#7d93ff,#4a67ef);}
-.sleep-badge .zzz text{animation:zzzFloat 2.2s ease-in-out infinite;}
-.sleep-badge .zzz text:nth-of-type(2){animation-delay:.35s;}
-.sleep-badge .zzz text:nth-of-type(3){animation-delay:.7s;}
-@keyframes zzzFloat{0%,100%{opacity:.35}50%{opacity:1}}
-.sleep-line{display:flex;align-items:center;gap:7px;color:var(--blue);font-size:13px;margin:12px 0;}
-.sleep-desc{
-  font-size:15px;line-height:1.9;color:var(--text);
-  background:#f4f6ff;border:1px solid #e6ebff;border-radius:14px;padding:16px;
-}
-.sleep-desc .remain,.sleep-desc .slept{color:var(--blue);font-weight:700;}
-.forgot-q{margin-top:16px;font-size:13px;color:#a4a9b2;line-height:1.7;}
-.forgot-q span{color:#8b9099;text-decoration:line-through;}
-body.desktop .sleep-scene{padding:24px 0 10px;}
-body.desktop .sleep-badge{width:132px;height:132px;border-radius:32px;}
-body.desktop .sleep-desc{max-width:92%;}
-body.desktop .forgot-q{max-width:92%;}
+.chat-sleep{margin-bottom:24px;}
+.chat-sleep .sleep-desc{margin-top:2px;}
 
 
-/* ---- 测试时长面板（仅 index-test.html） ---- */
-.test-panel{
-  margin:0 16px 12px;background:#fff8e6;border:1px solid #ffe0a3;border-radius:12px;padding:10px 12px;
-}
+.test-panel{margin:0 16px 12px;background:#fff8e6;border:1px solid #ffe0a3;border-radius:12px;padding:10px 12px;}
 .test-panel .tp-title{font-size:12px;font-weight:700;color:#a8700a;margin-bottom:8px;}
 .test-panel .tp-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.test-panel input{
-  width:74px;border:1px solid #f0c877;border-radius:8px;padding:6px 8px;font-size:14px;
-  outline:none;color:#7a5205;background:#fff;
-}
+.test-panel input{width:74px;border:1px solid #f0c877;border-radius:8px;padding:6px 8px;font-size:14px;outline:none;color:#7a5205;background:#fff;}
 .test-panel input:focus{border-color:#e0a020;}
-.test-panel .tp-unit{font-size:12px;color:#a8700a;}
-.test-panel .tp-btn{
-  background:#ffdf9a;color:#7a5205;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;
-}
+.test-panel .tp-btn{background:#ffdf9a;color:#7a5205;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;}
 .test-panel .tp-btn:active{transform:scale(.94);}
 .test-panel .tp-note{font-size:11px;color:#b8915a;margin-top:7px;line-height:1.5;}
 body.desktop .test-panel{max-width:820px;margin:12px auto 0;}
@@ -468,7 +436,6 @@ body.desktop .test-panel{max-width:820px;margin:12px auto 0;}
 </head>
 <body>
 <script>
-/* 依据 User-Agent 判断设备类型：桌面 UA → 电脑版布局 */
 (function(){
   var ua = navigator.userAgent || '';
   var mobileRe = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Silk|Kindle/i;
@@ -548,7 +515,7 @@ body.desktop .test-panel{max-width:820px;margin:12px auto 0;}
         开启新对话
       </button>
     </div>
-    <div class="drawer-label">睡眠记录</div>
+    <div class="drawer-label">历史对话</div>
     <div class="chat-list" id="chatList"></div>
     <div class="drawer-foot">
       <div class="avatar">Z</div>
@@ -560,8 +527,7 @@ body.desktop .test-panel{max-width:820px;margin:12px auto 0;}
 </div>
 <script>
 /* =========================================================
-   DeepSleep —— 发送消息后随机睡 0~24 小时，醒来就忘了问题
-   所有文案集中在这里
+   DeepSleep —— 多轮对话：我一句它一句，它睡着，醒来就忘了问题
    ========================================================= */
 const DATA = {
   banner: "完全免费 · 无需登录 · 想睡多久睡多久",
@@ -571,14 +537,13 @@ const DATA = {
     sub: "把你的问题交给我吧，我会认认真真地睡上一觉。至于醒来之后还记不记得——那就不一定了 zzZ~",
     tags: ["💤 随机睡眠 0秒~24小时", "🐋 睡醒就忘，绝不负责"]
   },
-  sleepTpl: '看到你的问题后，deepsleep一阵头大，昏昏欲睡，吧唧一下睡死过去了，还有 <b class="remain" id="remainText">--</b> 醒来，请一会再来看吧~',
-  awakeTpl: 'deepsleep因为睡了太久忘记了你的问题，它本轮一共睡了 <b class="slept" id="sleptText">--</b>。'
+  sleepTpl: '看到你的问题后，deepsleep一阵头大，昏昏欲睡，吧唧一下睡死过去了，还有 <b class="remain">--</b> 醒来，请一会再来看吧~',
+  awakeTpl: 'deepsleep因为睡了太久忘记了你的问题，它本轮一共睡了 <b class="slept">--</b>。'
 };
 
 const $ = id => document.getElementById(id);
 const content = $('content');
 
-/* ---------- 工具 ---------- */
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function fmtFull(ms){
@@ -596,44 +561,43 @@ function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200);
 }
-
-/* ---------- 鲸鱼 SVG（睡眠 / 睡醒） ---------- */
 function whaleSVG(size, sleeping){
   const body =
     '<path d="M10 36 C10 25 21 19 34 19 C45 19 52 24 54 31 L60 25 L58 34 L60 43 L54 37 C52 44 45 49 34 49 C21 49 10 45 10 36 Z" fill="#fff"/>'
     + '<path d="M15 41 C25 47 44 47 52 40" stroke="#dbe4ff" stroke-width="1.6" fill="none"/>';
-  // 睡着：闭眼弧线；睡醒：睁眼圆点
   const face = sleeping
-    ? '<path d="M19 32 Q22 35 25 32" stroke="#3a5bef" stroke-width="2" fill="none" stroke-linecap="round"/>'
-      + '<path d="M15 38 Q20 42 25 38" stroke="#3a5bef" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-    : '<circle cx="22" cy="32" r="2.4" fill="#3a5bef"/>'
-      + '<path d="M15 38 Q20 42 25 38" stroke="#3a5bef" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
-  const zzz = '<g class="zzz">'
-    + '<text x="40" y="14" font-size="10" font-weight="700" fill="#fff">z</text>'
-    + '<text x="47" y="8" font-size="12" font-weight="700" fill="#fff">z</text>'
-    + '<text x="55" y="3" font-size="14" font-weight="700" fill="#fff">Z</text>'
-    + '</g>';
-  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'
-    + body + face + zzz + '</svg>';
+    ? '<path d="M19 32 Q22 35 25 32" stroke="#3a5bef" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M15 38 Q20 42 25 38" stroke="#3a5bef" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="22" cy="32" r="2.4" fill="#3a5bef"/><path d="M15 38 Q20 42 25 38" stroke="#3a5bef" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  const zzz = '<g class="zzz"><text x="40" y="14" font-size="10" font-weight="700" fill="#fff">z</text><text x="47" y="8" font-size="12" font-weight="700" fill="#fff">z</text><text x="55" y="3" font-size="14" font-weight="700" fill="#fff">Z</text></g>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'+body+face+zzz+'</svg>';
 }
 
-/* ---------- 睡眠记录（localStorage 持久化） ---------- */
-const STORE_KEY = 'deepsleep_v1';
-let records = loadRecords();   // [{id,question,startAt,wakeAt,durationMs}]
-let currentId = null;
+/* ---------- 多轮对话持久化 ---------- */
+const STORE_KEY = 'deepsleep_v2';
+let conversations = loadConversations();  // [{id,title,messages:[{type:'user'|'sleep',...}],time}]
+let currentChatId = null;
 let tickTimer = null;
 
-function loadRecords(){
-  try{ const v = JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); return Array.isArray(v)?v:[]; }
+function loadConversations(){
+  try{ const v=JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); return Array.isArray(v)?v:[]; }
   catch(e){ return []; }
 }
-function saveRecords(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(records)); }catch(e){}
+function saveConversations(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(conversations)); }catch(e){}
 }
 
-/* ---------- 欢迎页 ---------- */
+function setComposerLocked(locked){
+  const qi = $('questionInput'), sb = $('sendBtn');
+  if(qi){
+    qi.readOnly = locked;
+    qi.placeholder = locked ? 'deepsleep 睡死过去了，暂时发不了消息…' : '给 DeepSleep 发送消息';
+  }
+  if(sb) sb.style.opacity = locked ? '.45' : '1';
+}
+
 function renderWelcome(){
   $('tbTitle').textContent = DATA.defaultTitle;
+  setComposerLocked(false);
   content.innerHTML =
     '<div class="welcome">'
     + '<div class="logo-row"><div class="logo-badge" style="overflow:hidden">'+whaleSVG(40,true)+'</div></div>'
@@ -644,117 +608,142 @@ function renderWelcome(){
   content.scrollTop = 0;
 }
 
-/* ---------- 发送消息 → 随机睡眠 ---------- */
+/* 发送消息：往当前对话追加「我一句 + 它一句（睡觉）」 */
 function askQuestion(){
+  // 睡觉中禁止发新消息（新建对话会清空 currentChatId，因此不受影响）
+  const curChat = conversations.find(c=>c.id===currentChatId);
+  if(curChat && curChat.messages.some(m=>m.type==='sleep' && Date.now() < m.wakeAt)){
+    toast('deepsleep 正在睡觉，等它醒来再问，或新建对话~');
+    return;
+  }
   const q = $('questionInput').value.trim();
   if(!q){ toast('请输入你的问题'); $('questionInput').focus(); return; }
   const now = Date.now();
   const dur = randomDuration();
-  const rec = {id: uid(), question: q, startAt: now, wakeAt: now+dur, durationMs: dur};
-  records.unshift(rec); saveRecords(); renderChatList();
-  currentId = rec.id;
+  if(!currentChatId){
+    const conv = {id: uid(), title: q, messages: [], time: now};
+    conversations.unshift(conv);
+    currentChatId = conv.id;
+  }
+  const conv = conversations.find(c=>c.id===currentChatId);
+  conv.messages.push({type:'user', text:q, time:now});
+  conv.messages.push({type:'sleep', question:q, startAt:now, wakeAt:now+dur, durationMs:dur, time:now});
+  saveConversations(); renderChatList();
+  $('tbTitle').textContent = conv.title.length>14 ? conv.title.slice(0,14)+'…' : conv.title;
   $('questionInput').value = '';
   $('sendBtn').classList.remove('active');
-  renderRecord(rec);
+  renderChat();
 }
 
-/* ---------- 渲染某条睡眠记录（按当前时间判定睡眠中 / 已醒） ---------- */
-function renderRecord(rec){
-  clearInterval(tickTimer); tickTimer = null;
-  $('tbTitle').textContent = rec.question.length>14 ? rec.question.slice(0,14)+'…' : rec.question;
-  if(Date.now() >= rec.wakeAt) renderAwake(rec);
-  else renderSleeping(rec);
-  content.scrollTop = 0;
-}
-
-/* 睡眠中 */
-function renderSleeping(rec){
-  content.innerHTML =
-    '<div class="chat">'
-    + '<div class="msg-user"></div>'
-    + '<div class="sleep-scene"><div class="sleep-badge">'+whaleSVG(76,true)+'</div></div>'
-    + '<div class="sleep-line">💤 睡眠中（预计睡 '+fmtFull(rec.durationMs)+'）</div>'
-    + '<div class="sleep-desc">'+DATA.sleepTpl+'</div>'
-    + '</div>';
-  content.querySelector('.msg-user').textContent = rec.question;
-  const upd = () => {
-    const remain = rec.wakeAt - Date.now();
-    if(remain > 0){
-      const el = $('remainText'); if(el) el.textContent = fmtFull(remain);
-    }else{
-      clearInterval(tickTimer); tickTimer = null; renderAwake(rec);
+/* 渲染当前对话（整段对话流） */
+function renderChat(){
+  const conv = conversations.find(c=>c.id===currentChatId);
+  if(!conv){ renderWelcome(); return; }
+  const wrap = document.createElement('div');
+  wrap.className = 'chat';
+  const now = Date.now();
+  conv.messages.forEach((m, i) => {
+    if(m.type==='user'){
+      const el = document.createElement('div');
+      el.className = 'msg-user';
+      el.textContent = m.text;
+      wrap.appendChild(el);
+    }else if(m.type==='sleep'){
+      const awake = now >= m.wakeAt;
+      const el = document.createElement('div');
+      el.className = 'chat-sleep'+(awake?' awake':'');
+      el.setAttribute('data-idx', i);
+      el.innerHTML =
+        '<div class="sleep-scene"><div class="sleep-badge'+(awake?' awake':'')+'">'+whaleSVG(76,!awake)+'</div></div>'
+        + (awake
+            ? '<div class="sleep-desc">'+DATA.awakeTpl+'</div><div class="forgot-q">它已经忘掉的问题：<span></span></div>'
+            : '<div class="sleep-desc">'+DATA.sleepTpl+'</div>');
+      if(awake){
+        el.querySelector('.slept').textContent = fmtFull(m.durationMs);
+        el.querySelector('.forgot-q span').textContent = m.question;
+      }else{
+        el.querySelector('.remain').textContent = fmtFull(m.wakeAt - now);
+      }
+      wrap.appendChild(el);
     }
-  };
-  upd();
-  tickTimer = setInterval(upd, 1000);
+  });
+  content.innerHTML = '';
+  content.appendChild(wrap);
+  // 只要还有任一消息在睡，就锁住输入区
+  setComposerLocked(conv.messages.some(m=>m.type==='sleep' && now < m.wakeAt));
+  content.scrollTop = content.scrollHeight;
+  startTick();
 }
 
-/* 睡醒（忘记问题） */
-function renderAwake(rec){
-  clearInterval(tickTimer); tickTimer = null;
-  content.innerHTML =
-    '<div class="chat">'
-    + '<div class="msg-user"></div>'
-    + '<div class="sleep-scene"><div class="sleep-badge awake">'+whaleSVG(76,false)+'</div></div>'
-    + '<div class="sleep-line">💤 睡醒了（本轮睡了 '+fmtFull(rec.durationMs)+'）</div>'
-    + '<div class="sleep-desc">'+DATA.awakeTpl+'</div>'
-    + '<div class="forgot-q">它已经忘掉的问题：<span></span></div>'
-    + '<div class="answer-action">'
-    +   '<button onclick="shareReport()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>分享</button>'
-    +   '<button onclick="newChat()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>再问一个</button>'
-    + '</div>'
-    + '</div>';
-  content.querySelector('.msg-user').textContent = rec.question;
-  content.querySelector('.sleep-desc .slept').textContent = fmtFull(rec.durationMs);
-  content.querySelector('.forgot-q span').textContent = rec.question;
+/* 倒计时：更新所有睡眠中的气泡，到点自动变「醒来」 */
+function startTick(){
+  clearInterval(tickTimer);
+  tickTimer = setInterval(() => {
+    const conv = conversations.find(c=>c.id===currentChatId);
+    if(!conv) return;
+    const now = Date.now();
+    let rerender = false;
+    conv.messages.forEach((m, i) => {
+      if(m.type!=='sleep') return;
+      const el = content.querySelector('.chat-sleep[data-idx="'+i+'"]');
+      if(!el) return;
+      if(now >= m.wakeAt){ if(!el.classList.contains('awake')) rerender = true; }
+      else{ const r = el.querySelector('.remain'); if(r) r.textContent = fmtFull(m.wakeAt - now); }
+    });
+    if(rerender) renderChat();
+  }, 1000);
 }
 
-/* ---------- 抽屉 / 历史 ---------- */
+/* ---------- 抽屉 / 历史对话 ---------- */
 function openDrawer(){ renderChatList(); $('drawer').classList.add('show'); $('drawerMask').classList.add('show'); }
 function closeDrawer(){ $('drawer').classList.remove('show'); $('drawerMask').classList.remove('show'); }
 function renderChatList(){
   const list = $('chatList');
-  if(!records.length){ list.innerHTML = '<div class="chat-list-empty">还没有睡眠记录<br>发送消息后，deepsleep 就会开始睡觉</div>'; return; }
-  list.innerHTML = records.map(c =>
-    '<div class="chat-item '+(c.id===currentId?'active':'')+'" onclick="loadRecord(\''+c.id+'\')">'
-    + '<svg class="ci-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5a7 7 0 0 0 10.5 10.5z"/></svg>'
-    + '<span class="ci-title">'+escapeHtml(c.question)+'</span>'
-    + '<button class="ci-del" aria-label="删除" onclick="event.stopPropagation();deleteRecord(\''+c.id+'\')">'
+  if(!conversations.length){ list.innerHTML = '<div class="chat-list-empty">还没有对话<br>发送消息后就会开始一段新对话</div>'; return; }
+  list.innerHTML = conversations.map(c =>
+    '<div class="chat-item '+(c.id===currentChatId?'active':'')+'" onclick="loadChat(\''+c.id+'\')">'
+    + '<svg class="ci-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+    + '<span class="ci-title">'+escapeHtml(c.title)+'</span>'
+    + '<button class="ci-del" aria-label="删除" onclick="event.stopPropagation();deleteChat(\''+c.id+'\')">'
     + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>'
     + '</div>').join('');
 }
-function loadRecord(id){
-  const rec = records.find(x=>x.id===id); if(!rec) return;
-  currentId = id; renderRecord(rec); closeDrawer();
+function loadChat(id){
+  const conv = conversations.find(x=>x.id===id); if(!conv) return;
+  currentChatId = id;
+  $('tbTitle').textContent = conv.title.length>14 ? conv.title.slice(0,14)+'…' : conv.title;
+  renderChat(); closeDrawer();
 }
 function newChat(){
   clearInterval(tickTimer); tickTimer = null;
-  currentId = null;
+  currentChatId = null;
   $('questionInput').value = '';
   $('sendBtn').classList.remove('active');
   renderWelcome(); closeDrawer(); content.scrollTop = 0;
 }
-function deleteRecord(id){
-  records = records.filter(x=>x.id!==id); saveRecords();
-  if(currentId===id){ currentId=null; clearInterval(tickTimer); tickTimer=null; renderWelcome(); }
-  renderChatList(); toast('已删除记录');
+function deleteChat(id){
+  conversations = conversations.filter(x=>x.id!==id); saveConversations();
+  if(currentChatId===id){ currentChatId=null; clearInterval(tickTimer); tickTimer=null; renderWelcome(); }
+  renderChatList(); toast('已删除对话');
 }
 
-/* ---------- 分享（复制睡眠报告） ---------- */
+/* ---------- 分享 / 杂项 ---------- */
 function shareReport(){
-  const rec = records.find(r=>r.id===currentId);
-  if(!rec){ toast('请先发送一条消息'); return; }
-  const awake = Date.now() >= rec.wakeAt;
-  const txt = awake
-    ? '🐋 DeepSleep\n'+DATA.awakeTpl.replace(/<[^>]+>/g,'').replace('--', fmtFull(rec.durationMs))+'\n（它忘掉的问题：'+rec.question+'）'
-    : '🐋 DeepSleep\n看到你的问题后，deepsleep 吧唧一下睡死过去了，还要睡 '+fmtFull(rec.wakeAt-Date.now())+' 才醒。zzz~';
+  const conv = conversations.find(c=>c.id===currentChatId);
+  if(!conv){ toast('请先发送一条消息'); return; }
+  const now = Date.now();
+  const lines = conv.messages.filter(m=>m.type==='sleep').map(m =>
+    now >= m.wakeAt
+      ? '睡了 '+fmtFull(m.durationMs)+'，忘了你的问题：「'+m.question+'」'
+      : '还要睡 '+fmtFull(m.wakeAt-now)+' 才醒：「'+m.question+'」'
+  );
+  const txt = '🐋 DeepSleep 对话\n' + lines.join('\n');
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(()=>toast('已复制睡眠报告')).catch(()=>toast('复制失败'));
+    navigator.clipboard.writeText(txt).then(()=>toast('已复制对话记录')).catch(()=>toast('复制失败'));
   }else{ toast('当前环境不支持复制'); }
 }
 function attachClick(){ toast('deepsleep 睡得太沉，暂时看不了文件~'); }
 
-/* ---------- 输入联动 ---------- */
 $('questionInput').addEventListener('input', function(){
   this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,90)+'px';
   $('sendBtn').classList.toggle('active', !!this.value.trim());
@@ -762,8 +751,6 @@ $('questionInput').addEventListener('input', function(){
 $('questionInput').addEventListener('keydown', function(e){
   if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); askQuestion(); }
 });
-
-/* ---------- 网络状态 ---------- */
 function checkNetwork(){
   const b = $('netBadge'); if(!b) return;
   b.className = 'net-badge '+(navigator.onLine?'online':'offline');
@@ -772,12 +759,11 @@ function checkNetwork(){
 window.addEventListener('online', checkNetwork);
 window.addEventListener('offline', checkNetwork);
 
-/* ---------- 初始化：恢复最近一条睡眠记录 ---------- */
 (function init(){
   $('bannerText').textContent = DATA.banner;
   checkNetwork();
   renderChatList();
-  if(records.length){ currentId = records[0].id; renderRecord(records[0]); }
+  if(conversations.length){ currentChatId = conversations[0].id; renderChat(); }
   else renderWelcome();
 })();
 </script>
