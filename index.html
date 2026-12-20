@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- DeepSleep · 版本 v1.2.1 -->
+<!-- DeepSleep · 版本 v1.3.0 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -480,7 +480,7 @@ body.desktop .sleep-desc{max-width:92%;}
       <div class="tb-title" id="tbTitle"></div>
       <div class="net-badge online" id="netBadge">在线</div>
       <div class="free-tag"><span class="dot"></span>完全免费</div>
-      <button class="share" aria-label="分享" onclick="shareReport()">
+      <button class="share" aria-label="导出图片" onclick="shareAsImage()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
       </button>
     </div>
@@ -490,11 +490,12 @@ body.desktop .sleep-desc{max-width:92%;}
     <div class="composer">
       <div class="box" id="composerBox">
         <textarea id="questionInput" rows="1" placeholder="给 DeepSleep 发送消息"></textarea>
+        <div class="attach-strip" id="attachStrip"></div>
         <div class="tools">
-          <button class="attach-add" aria-label="上传文件" onclick="attachClick()">
+          <button class="attach-add" aria-label="上传文件" onclick="$('fileInput').click()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button class="chip selected" type="button">
+          <button class="chip" type="button" id="deepSleepBtn" onclick="toggleDeepSleep()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5a7 7 0 0 0 10.5 10.5z"/></svg>
             深度睡眠
           </button>
@@ -538,6 +539,7 @@ body.desktop .sleep-desc{max-width:92%;}
     </div>
   </div>
 
+  <input type="file" id="fileInput" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.json" style="display:none" onchange="onFilesPicked(this)" />
   <div class="toast" id="toast"></div>
 </div>
 <script>
@@ -566,7 +568,18 @@ function fmtFull(ms){
   const h = Math.floor(ms/3600), m = Math.floor(ms%3600/60), s = ms%60;
   return h+'小时'+m+'分'+s+'秒';
 }
-function randomDuration(){ return Math.floor(Math.random()*24*3600*1000)+1; } // 0s~24h
+let deepSleepOn = false;  // 深度睡眠开关：按下 12~24h，未按下 0~12h（浅度睡眠）
+function toggleDeepSleep(){
+  deepSleepOn = !deepSleepOn;
+  const btn = $('deepSleepBtn');
+  if(btn) btn.classList.toggle('selected', deepSleepOn);
+  toast(deepSleepOn ? '深度睡眠：将睡 12~24 小时' : '浅度睡眠：将睡 0~12 小时');
+}
+function randomDuration(){
+  const half = 12*3600*1000;   // 12h
+  if(deepSleepOn) return half + Math.floor(Math.random()*half) + 1;   // 12h~24h
+  return Math.floor(Math.random()*half) + 1;                          // 0~12h
+}
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200);
@@ -581,6 +594,46 @@ function whaleSVG(size, sleeping){
   const zzz = '<g class="zzz"><text x="40" y="14" font-size="10" font-weight="700" fill="#fff">z</text><text x="47" y="8" font-size="12" font-weight="700" fill="#fff">z</text><text x="55" y="3" font-size="14" font-weight="700" fill="#fff">Z</text></g>';
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">'+body+face+zzz+'</svg>';
 }
+
+/* ---------- 文件上传（支持选择/展示/删除，deepsleep 本身不读取内容） ---------- */
+let uploads = [];  // [{id,name,ext,size,url,file}]
+function fileExt(name){ const m=String(name).match(/\.([^.]+)$/); return m?m[1].toLowerCase():''; }
+function fmtSize(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+function imgExt(ext){ return ['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext); }
+function extColor(ext){
+  if(imgExt(ext))return '#4d8bfe';
+  if(ext==='pdf')return '#e5484d';
+  if(['doc','docx'].includes(ext))return '#2b6cd4';
+  if(['xls','xlsx','csv'].includes(ext))return '#1a9d5c';
+  if(['ppt','pptx'].includes(ext))return '#e8833a';
+  return '#8b9099';
+}
+function chipHtml(f, canDelete){
+  const thumb = imgExt(f.ext)
+    ? '<img class="f-thumb" src="'+f.url+'" alt="">'
+    : '<span class="f-thumb" style="background:'+extColor(f.ext)+'"><span class="f-ext">'+f.ext.toUpperCase().slice(0,4)+'</span></span>';
+  const del = canDelete ? '<span class="f-del" onclick="event.stopPropagation();removeUpload(\''+f.id+'\')">×</span>' : '';
+  return '<div class="file-chip" onclick="toast(\'deepsleep 睡得太沉，看不了文件~\')">'+thumb+'<span class="f-meta"><span class="f-name">'+escapeHtml(f.name)+'</span><span class="f-size">'+fmtSize(f.size)+'</span></span>'+del+'</div>';
+}
+function renderAttachStrip(){ const el=$('attachStrip'); if(el) el.innerHTML = uploads.map(f=>chipHtml(f,true)).join(''); }
+function onFilesPicked(input){
+  const files = Array.from(input.files||[]);
+  files.forEach(function(file){
+    uploads.push({ id:uid(), name:file.name, ext:fileExt(file.name), size:file.size, url:URL.createObjectURL(file), file:file });
+  });
+  input.value='';
+  renderAttachStrip();
+  if(files.length) toast('已添加 '+files.length+' 个文件');
+}
+function removeUpload(id){
+  const i = uploads.findIndex(function(f){return f.id===id;});
+  if(i<0) return;
+  URL.revokeObjectURL(uploads[i].url);
+  uploads.splice(i,1);
+  renderAttachStrip();
+  toast('已移除文件');
+}
+function clearUploads(){ uploads.forEach(function(f){URL.revokeObjectURL(f.url);}); uploads=[]; renderAttachStrip(); }
 
 /* ---------- 多轮对话持久化 ---------- */
 const STORE_KEY = 'deepsleep_v2';
@@ -627,21 +680,24 @@ function askQuestion(){
     return;
   }
   const q = $('questionInput').value.trim();
-  if(!q){ toast('请输入你的问题'); $('questionInput').focus(); return; }
+  if(!q && !uploads.length){ toast('请输入你的问题'); $('questionInput').focus(); return; }
   const now = Date.now();
   const dur = randomDuration();
+  const qText = q || '（用户上传了文件，未输入文字问题）';
+  const qFiles = uploads.map(f=>({name:f.name, ext:f.ext, size:f.size}));  // 快照附件（不含 url）
   if(!currentChatId){
-    const conv = {id: uid(), title: q, messages: [], time: now};
+    const conv = {id: uid(), title: qText, messages: [], time: now};
     conversations.unshift(conv);
     currentChatId = conv.id;
   }
   const conv = conversations.find(c=>c.id===currentChatId);
-  conv.messages.push({type:'user', text:q, time:now});
-  conv.messages.push({type:'sleep', question:q, startAt:now, wakeAt:now+dur, durationMs:dur, time:now});
+  conv.messages.push({type:'user', text:qText, files:qFiles, time:now});
+  conv.messages.push({type:'sleep', question:qText, startAt:now, wakeAt:now+dur, durationMs:dur, time:now});
   saveConversations(); renderChatList();
   $('tbTitle').textContent = conv.title.length>14 ? conv.title.slice(0,14)+'…' : conv.title;
   $('questionInput').value = '';
   $('sendBtn').classList.remove('active');
+  clearUploads();
   renderChat();
 }
 
@@ -656,7 +712,15 @@ function renderChat(){
     if(m.type==='user'){
       const el = document.createElement('div');
       el.className = 'msg-user';
-      el.textContent = m.text;
+      const txt = document.createElement('div');
+      txt.textContent = m.text;
+      el.appendChild(txt);
+      if(m.files && m.files.length){
+        const strip = document.createElement('div');
+        strip.className = 'q-files';
+        strip.innerHTML = m.files.map(f=>'<div class="file-chip"><span class="f-thumb" style="background:'+extColor(f.ext)+'"><span class="f-ext">'+f.ext.toUpperCase().slice(0,4)+'</span></span><span class="f-meta"><span class="f-name">'+escapeHtml(f.name)+'</span><span class="f-size">'+fmtSize(f.size)+'</span></span></div>').join('');
+        el.appendChild(strip);
+      }
       wrap.appendChild(el);
     }else if(m.type==='sleep'){
       const awake = now >= m.wakeAt;
@@ -729,6 +793,7 @@ function newChat(){
   currentChatId = null;
   $('questionInput').value = '';
   $('sendBtn').classList.remove('active');
+  clearUploads();
   renderWelcome(); closeDrawer(); content.scrollTop = 0;
 }
 function deleteChat(id){
@@ -752,7 +817,98 @@ function shareReport(){
     navigator.clipboard.writeText(txt).then(()=>toast('已复制对话记录')).catch(()=>toast('复制失败'));
   }else{ toast('当前环境不支持复制'); }
 }
-function attachClick(){ toast('deepsleep 睡得太沉，暂时看不了文件~'); }
+/* ============ 导出：把整段对话保存为图片并下载 ============ */
+function wrapText(ctx, text, maxWidth){
+  const lines=[]; let line='';
+  for(const ch of String(text)){
+    if(ch==='\n'){ lines.push(line); line=''; continue; }
+    const test=line+ch;
+    if(ctx.measureText(test).width>maxWidth && line){ lines.push(line); line=ch; }
+    else line=test;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function shareAsImage(){
+  const conv = conversations.find(c=>c.id===currentChatId);
+  if(!conv || !conv.messages.length){ toast('请先发送一条消息再导出'); return; }
+  try{
+    const W=750, pad=48, innerW=W-pad*2;
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');
+    const ff='-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+    const now=Date.now();
+    const lineH=27;
+    // 预测量每段文本
+    ctx.font='16px '+ff;
+    const segs = conv.messages.map(m=>{
+      if(m.type==='user'){
+        const lines=wrapText(ctx, m.text, innerW-56);
+        const files=(m.files||[]).map(f=>'· '+f.name+'  ['+f.ext.toUpperCase()+' · '+fmtSize(f.size)+']');
+        return {type:'user', lines, files};
+      }
+      const awake = now>=m.wakeAt;
+      const txt = awake
+        ? '睡了 '+fmtFull(m.durationMs)+'，忘了你的问题：「'+m.question+'」'
+        : '还要睡 '+fmtFull(m.wakeAt-now)+' 才醒：「'+m.question+'」';
+      return {type:'sleep', lines:wrapText(ctx, txt, innerW-70), awake};
+    });
+    // 计算高度
+    let H = 88+34;
+    segs.forEach(function(s){
+      if(s.type==='user'){
+        H += s.lines.length*lineH+30 + s.files.length*20 + (s.files.length?10:0) + 24;
+      }else{
+        H += 34 + s.lines.length*lineH + 26;
+      }
+    });
+    H += 60;
+    canvas.width=W; canvas.height=H;
+    // 背景 + 顶部品牌条
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#4d6bfe'; ctx.fillRect(0,0,W,88);
+    ctx.fillStyle='#ffffff'; ctx.font='bold 26px '+ff; ctx.fillText('DeepSleep',pad,56);
+    ctx.font='14px '+ff; ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.textAlign='right'; ctx.fillText('睡醒就忘 · 绝不负责',W-pad,55); ctx.textAlign='left';
+    let y=88+34;
+    segs.forEach(function(s){
+      if(s.type==='user'){
+        ctx.font='16px '+ff;
+        const bubbleH=s.lines.length*lineH+30;
+        const bubbleW=Math.min(Math.max.apply(null,s.lines.map(l=>ctx.measureText(l).width))+40, innerW);
+        const bx=W-pad-bubbleW;
+        ctx.fillStyle='#eef1ff'; roundRect(ctx,bx,y,bubbleW,bubbleH,14); ctx.fill();
+        ctx.fillStyle='#22252b';
+        s.lines.forEach((l,i)=>ctx.fillText(l,bx+18,y+26+i*lineH));
+        y+=bubbleH;
+        if(s.files.length){
+          ctx.fillStyle='#6b7280'; ctx.font='13px '+ff;
+          s.files.forEach(function(f){ ctx.fillText(f,bx+18,y+16); y+=20; });
+          y+=10;
+        }
+        y+=24;
+      }else{
+        ctx.fillStyle='#4d6bfe'; ctx.font='bold 15px '+ff;
+        ctx.fillText(s.awake?'🐋 睡醒了 · 忘了你的问题':'🐋 睡眠中 · 别吵我',pad,y+16); y+=34;
+        ctx.fillStyle='#3a3f47'; ctx.font='16px '+ff;
+        s.lines.forEach((l,i)=>ctx.fillText(l,pad,y+i*lineH));
+        y+=s.lines.length*lineH+26;
+      }
+    });
+    ctx.fillStyle='#b0b5bd'; ctx.font='13px '+ff;
+    ctx.fillText('内容由睡着的 AI 生成，请仔细甄别 · DeepSleep',pad,H-26);
+    const dataURL=canvas.toDataURL('image/png');
+    const a=document.createElement('a');
+    a.href=dataURL; a.download='DeepSleep-对话.png';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('对话已保存为图片');
+  }catch(e){ toast('保存失败：'+e.message); }
+}
 
 $('questionInput').addEventListener('input', function(){
   this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,90)+'px';
